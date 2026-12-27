@@ -61,6 +61,31 @@
     .dots span:nth-child(2) { animation-delay: 0.2s; }
     .dots span:nth-child(3) { animation-delay: 0.4s; }
 
+    /* 虚拟进度条（只是视觉效果，不代表真实加载进度） */
+    .intro .progress {
+      width: min(240px, 70vw);
+      height: 8px;
+      margin: 24px auto 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .intro .progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4e9eff, #7fd3ff);
+      box-shadow: 0 0 12px rgba(78, 158, 255, 0.8);
+      transition: width 0.12s linear;
+    }
+    .intro .progress-text {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #8ea3c7;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
     @keyframes zoomIn {
       0%   { opacity: 0; transform: scale(0.8); }
       100% { opacity: 1; transform: scale(1); }
@@ -81,13 +106,73 @@
     <div class="dots">
       <span></span><span></span><span></span>
     </div>
+    <div class="progress" role="progressbar" aria-label="加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <p class="progress-text" id="progressText">0%</p>
   </div>
 
   <script>
-    // 2.5 秒后跳转到中国传媒大学官网
-    setTimeout(function () {
-      window.location.href = "https://www.cuc.edu.cn";
-    }, 2500);
+    (function () {
+      // 虚拟进度条：不代表真实加载进度，只是模仿“加载中”走走停停的感觉
+      var bar = document.getElementById('progressBar');
+      var text = document.getElementById('progressText');
+      var wrap = bar.parentNode;
+
+      // 时间轴（毫秒 → 百分比），故意安排两段停顿
+      var keyframes = [
+        { t: 0,    p: 0 },
+        { t: 500,  p: 18 },
+        { t: 1800, p: 42 },
+        { t: 3200, p: 58 },
+        { t: 3800, p: 59 },
+        { t: 5000, p: 76 },
+        { t: 6300, p: 90 },
+        { t: 6900, p: 91 },
+        { t: 7700, p: 100 }
+      ];
+
+      // 总时长：让 bg.gif（约 7.2 秒）完整播一遍后再跳转到中国传媒大学官网
+      var total = 8000;
+      var start = null;
+
+      function draw(value) {
+        bar.style.width = value + '%';
+        text.textContent = Math.floor(value) + '%';
+        wrap.setAttribute('aria-valuenow', Math.floor(value));
+      }
+
+      function step(now) {
+        if (start === null) start = now;
+        var passed = now - start;
+
+        if (passed >= total) {
+          draw(100);
+          window.location.href = 'https://www.cuc.edu.cn';
+          return;
+        }
+
+        var t = Math.min(passed, keyframes[keyframes.length - 1].t);
+        var value = 100;
+        for (var i = 1; i < keyframes.length; i++) {
+          if (t <= keyframes[i].t) {
+            var a = keyframes[i - 1];
+            var b = keyframes[i];
+            var local = (t - a.t) / (b.t - a.t);
+            // easeInOutQuad，让进度变化更自然
+            local = local < 0.5 ? 2 * local * local : 1 - Math.pow(-2 * local + 2, 2) / 2;
+            value = a.p + (b.p - a.p) * local;
+            break;
+          }
+        }
+
+        draw(value);
+        requestAnimationFrame(step);
+      }
+
+      draw(0);
+      requestAnimationFrame(step);
+    })();
   </script>
 
 </body>
