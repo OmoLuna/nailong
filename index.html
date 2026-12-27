@@ -34,6 +34,17 @@
       letter-spacing: 2px;
     }
 
+    /* 动图：按屏幕高度自适应，避免小屏被裁掉 */
+    .intro .gif {
+      display: block;
+      max-width: 100vw;
+      max-height: 42vh;
+      width: auto;
+      height: auto;
+      margin: 0 auto 24px;
+      object-fit: contain;
+    }
+
     /* 一个小圆点加载动画 */
     .dots {
       margin-top: 30px;
@@ -64,15 +75,16 @@
 <body>
 
   <div class="intro">
+    <img class="gif" src="bg.gif" alt="加载中">
     <h1>欢迎来到串没大学</h1>
-    <p>正在进入...</p >
+    <p>正在进入...</p>
     <div class="dots">
       <span></span><span></span><span></span>
     </div>
   </div>
 
   <script>
-    // 2.5 秒后跳转到 main.html
+    // 2.5 秒后跳转到中国传媒大学官网
     setTimeout(function () {
       window.location.href = "https://www.cuc.edu.cn";
     }, 2500);
